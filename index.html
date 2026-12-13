@@ -91,6 +91,91 @@
       padding: 14px;
     }
 
+
+    /* Light Modes + Hanging Pull-Cord */
+    .bookcase::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      background: radial-gradient(
+        circle at 50% 25%,
+        rgba(255, 198, 108, 0.11) 0%,
+        rgba(230, 155, 62, 0.04) 45%,
+        transparent 75%
+      );
+      opacity: 1;
+      transition: opacity 0.4s ease, background 0.4s ease;
+    }
+
+    body.lights-off .bookcase::before {
+      background: radial-gradient(
+        circle at 50% 45%,
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(0, 0, 0, 0.56) 100%
+      );
+    }
+
+    body.lights-off {
+      background-color: #050201;
+      background-image: radial-gradient(circle at 50% 30%, #110804 0%, #040201 85%);
+    }
+
+    .pull-cord-btn {
+      position: absolute;
+      top: -8px;
+      right: 14px;
+      z-index: 50;
+      background: transparent;
+      border: none;
+      padding: 0 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      transition: transform 0.18s ease;
+    }
+
+    .pull-cord-btn:hover {
+      transform: rotate(2deg);
+    }
+
+    .pull-cord-btn.tugging {
+      animation: cordTug 0.36s cubic-bezier(0.3, 1.3, 0.4, 1);
+    }
+
+    @keyframes cordTug {
+      0% { transform: translateY(0); }
+      40% { transform: translateY(18px); }
+      75% { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+
+    .cord-line {
+      width: 3px;
+      height: 66px;
+      background: repeating-linear-gradient(
+        180deg,
+        #c9a45c 0px,
+        #c9a45c 3px,
+        #7d6232 3px,
+        #7d6232 6px
+      );
+      box-shadow: 1px 2px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .cord-knob {
+      width: 14px;
+      height: 20px;
+      background: linear-gradient(90deg, #6e5224 0%, #d4af64 45%, #5b431c 100%);
+      border: 1px solid #2b1d09;
+      border-radius: 5px 5px 7px 7px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.85);
+      margin-top: -1px;
+    }
+
     /* Top Marquee / 2000s Status Strip */
     .top-ticker {
       background: #120905;
@@ -1901,6 +1986,17 @@
 <body>
   <div class="page-wrap">
     <main class="bookcase" aria-label="Книжкова шафа — головна сторінка портфоліо">
+      <!-- Hanging Light Pull-Cord -->
+      <button
+        type="button"
+        class="pull-cord-btn"
+        id="pullCordBtn"
+        title="Потягнути шнурок (перемкнути світло)"
+        aria-label="Перемкнути світло"
+      >
+        <span class="cord-line" aria-hidden="true"></span>
+        <span class="cord-knob" aria-hidden="true"></span>
+      </button>
       <!-- 2000s Top Ticker -->
       <div class="top-ticker">
         <span class="ticker-label">НОВИНИ</span>
@@ -2990,6 +3086,33 @@
         cassetteBtn.classList.remove("playing");
         cassetteState.textContent = "НАТИСНИ";
         setStatus("Касета дограла до кінця.");
+      });
+
+      // Hanging Light Pull-Cord Toggle
+      const pullCordBtn = document.getElementById("pullCordBtn");
+
+      function applyLightMode(isOff) {
+        document.body.classList.toggle("lights-off", isOff);
+      }
+
+      try {
+        const savedLight = localStorage.getItem("bookshelf_lights_off") === "1";
+        applyLightMode(savedLight);
+      } catch (e) {
+        applyLightMode(false);
+      }
+
+      pullCordBtn.addEventListener("click", function () {
+        pullCordBtn.classList.remove("tugging");
+        void pullCordBtn.offsetWidth;
+        pullCordBtn.classList.add("tugging");
+
+        const nextOff = !document.body.classList.contains("lights-off");
+        applyLightMode(nextOff);
+        try {
+          localStorage.setItem("bookshelf_lights_off", nextOff ? "1" : "0");
+        } catch (e) {}
+        setStatus(nextOff ? "Світло вимкнено (нічний режим)." : "Світло увімкнено.");
       });
     })();
   </script>

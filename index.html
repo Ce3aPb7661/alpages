@@ -3006,20 +3006,6 @@
         }
       });
 
-      // Taped paper contacts
-      document.querySelectorAll(".paper-link-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          const label = btn.getAttribute("data-contact");
-          const val = btn.getAttribute("data-value");
-          setStatus(label + ": " + val);
-          openModal(
-            "Контакт: " + label,
-            "Поточне значення-заглушка: " + val + ". Перед публікацією на GitHub Pages заміни його на свій справжній контакт у коді сторінки.",
-            val
-          );
-        });
-      });
-
       // Books interactivity
       document.querySelectorAll(".book-horizontal").forEach(function (book) {
         function handleBook() {

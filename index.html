@@ -2165,6 +2165,18 @@
                   </a>
                 </li>
                 <li>
+                  <button type="button" class="paper-link-btn paper-copy-btn" data-copy="@ce3apb7661" title="Натисни, щоб скопіювати Discord">
+                    <span class="paper-icon">DC</span>
+                    <span>@ce3apb7661</span>
+                  </button>
+                </li>
+                <li>
+                  <a class="paper-link-btn" href="https://www.tiktok.com/@ce3apb7661" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                    <span class="paper-icon">TT</span>
+                    <span>@ce3apb7661</span>
+                  </a>
+                </li>
+                <li>
                   <a class="paper-link-btn" href="mailto:ce3apb.al+site@gmail.com" style="text-decoration:none;">
                     <span class="paper-icon">@</span>
                     <span>ce3apb.al+site@gmail.com</span>
@@ -3099,6 +3111,30 @@
           localStorage.setItem("bookshelf_lights_off", nextOff ? "1" : "0");
         } catch (e) {}
         setStatus(nextOff ? "Світло вимкнено (нічний режим)." : "Світло увімкнено.");
+      });
+
+      document.querySelectorAll(".paper-copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const val = btn.getAttribute("data-copy");
+          if (!val) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(function () {
+              setStatus("Discord скопійовано: " + val);
+            }).catch(function () {
+              setStatus("Discord: " + val);
+            });
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = val;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (err) {}
+            document.body.removeChild(ta);
+            setStatus("Discord скопійовано: " + val);
+          }
+        });
       });
     })();
   </script>
